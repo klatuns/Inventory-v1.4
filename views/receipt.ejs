@@ -1,0 +1,78 @@
+<%- include('partials/header'); -%>
+
+    <center>
+        <div id="items_table">
+            <table class="table" border="1" cellpadding="3" id="list" style="width: auto; background-color: white;" name="list">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>QUANTITY</th>
+                        <th>PRICE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% let total = 0; %>
+                        <% receiptHistory.forEach(function(receiptItem) { %>
+
+                            <% total += receiptItem.price*receiptItem.quantity %>
+                                <tr>
+                                    <td>
+                                        <%= receiptItem.name %>
+                                    </td>
+                                    <td>
+                                        <%= receiptItem.quantity %>
+                                    </td>
+                                    <td>
+                                        <%= receiptItem.price*receiptItem.quantity  %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+
+                </tbody>
+            </table>
+            <div id="calcTotal"> TOTAL:
+                <%= total %>
+
+            </div>
+            <div><a href="/sale/history" class="btn btn-dark">← Back</a>
+                <button id="print" class="btn btn-secondary" onclick="printData()"><img src="/icons/printer.svg"
+                    alt="" width="25" height="25" title="Tag" style="left: 0;;">Print</button>
+            </div>
+    </center>
+
+    <script>
+        function printData(params) {
+            var date = new Date();
+            var year = date.getFullYear();
+            var month = date.getMonth() + 1;
+            var day = date.getDate();
+            var H = date.getHours()
+            var M = date.getMinutes()
+            var S = date.getSeconds();
+
+            var divToPrint = document.getElementById("list");
+            var calcTotal = document.getElementById("calcTotal");
+            var saleTime = document.getElementById("MyClockDisplay");
+
+            var receiptKey = "<%= receiptKey %>"; // Replace with the correct way to access the receiptKey
+
+
+            newWin = window.open("/sale/history/receipt", "receipt");
+
+            newWin.document.write("<strong>STORE NAME </strong>");
+            newWin.document.write("<br>PHONE NO: 080********");
+            newWin.document.write("<br>ADDRESS: *********** <br>");
+            newWin.document.write(divToPrint.outerHTML);
+            newWin.document.write("<strong>" + calcTotal.outerHTML + "</strong>");
+            newWin.document.write(day + "/" + month + "/" + year + " " + " " + H + ":" + M + ":" + S);
+            newWin.document.write("<br>Invoice ID:" + receiptKey);
+            console.log(receiptKey);
+
+            newWin.print();
+
+            newWin.close();
+            location.reload(true);
+        }
+    </script>
+
+    <%- include('partials/footer'); -%>

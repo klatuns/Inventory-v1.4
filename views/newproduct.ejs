@@ -1,0 +1,94 @@
+<%- include('partials/header'); -%>
+
+    <div id="sidebar">
+        <div class="list-group">
+            <a href="/admin/users" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/people-fill.svg" alt="" width="25" height="25" title="Tag"> Users</a>
+            <a href="/admin/create_user" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/person-plus-fill.svg" alt="" width="25" height="25" title="Tag"> Create new user</a>
+            <a href="/admin/products" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/tag-fill.svg" alt="" width="25" height="25" title="Tag">Products List</a>
+            <a href="/admin/newproduct" class="btn btn-lg btn-secondary active" style="width: 100%;text-align: left;">
+                <img src="/icons/file-diff-fill.svg" alt="" width="25" height="25" title="Tag">Add new products</a>
+            <a href="/sale" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/minecart-loaded.svg" alt="" width="25" height="25" title="Tag">Store</a>
+            <a href="/sale/history" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/minecart.svg" alt="" width="25" height="25" title="Tag">History</a>
+            <a href="/logout" class="btn btn-lg btn-danger" style="width: 100%;text-align: left;">
+                <img src="/icons/eject.svg" alt="" width="25" height="25" title="Tag">Logout</a>
+
+
+        </div>
+    </div>
+    <div id="data" style=" height: 600px;">
+
+
+
+        <div class="container">
+            <h1 id="form" class="addProd">ADD NEW ITEM</h1>
+        <!-- select category  -->
+
+<div style="width: 29%; margin: 26px auto;">
+
+
+<!-- Modal to add category -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" role="dialog" aria-labelledby="addCategoryLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <form method="POST" action="/admin/categories">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Category</h5>
+          <button type="button" class="close" data-dismiss="modal">
+            <span>&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="text" name="name" class="form-control" placeholder="Enter category name" required>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-sm btn-primary" type="submit">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div></div>
+
+            
+            <div style="width: 30%; margin: 25px auto;">
+                <form action="/admin/products" method="POST" id="form">
+<div class="form-group">
+      <label for="category">Category</label>
+      <select class="form-control" name="category" required>
+        <option value="">Select Category</option>
+        <% categories.forEach(category => { %>
+          <option value="<%= category._id %>"><%= category.name %></option>
+        <% }); %>
+      </select>
+
+      <button type="button" class="btn btn-sm btn-secondary mt-2" data-toggle="modal" data-target="#addCategoryModal">
+        + Add Category
+      </button>
+    </div>
+
+                    <div class="form-group">
+                        <input class="form-control" type="text" name="code" id="code" placeholder="Product Code" minlength="3" maxlength="20" required>
+                    </div>
+                    <div class="form-group">
+                        <input class="form-control" type="text" name="name" id="name" placeholder="Product Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input class="form-control" type="number" name="price" id="price" placeholder="Product Price" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <input class="form-control" type="number" name="quantity" id="quantity" placeholder="Quantity Available" min="0" required> </div>
+                    <div class="form-group">
+                        <input class="form-control" type="description" name="description" id="description" placeholder="Product Description" required></div>
+                    <div class="form-group">
+                        <button class="btn btn-lg btn-secondary btn-block">Add Product</button>
+                    </div>
+                    <a id="back" class="btn btn-sm btn-dark" href="/admin/products">← Back</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <%- include('partials/footer'); -%>

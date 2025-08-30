@@ -1,0 +1,27 @@
+<%- include('partials/header'); -%>
+
+    <center>
+        <div id="items_table">
+            <table class="table" border="1" cellpadding="3" id="list" style="width: auto; background-color: white;" name="list">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>REPRINT RECEIPT</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            NO PURCHASE HISTORY FOUND FOR INVOICE NUMBER:
+                            <%=receiptKey %>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+        <a href="/sale/history" class="btn btn-dark">← Back</a>
+    </center>
+
+    <%- include('partials/footer'); -%>

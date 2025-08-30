@@ -1,0 +1,57 @@
+<%- include('partials/header'); -%>
+   <div class="stable_top">
+      <h2 class="head h1">All Product Update Logs</h2></div>
+
+<div class="container">
+    <br>
+    <br>
+    <br>
+
+    <% if (logs.length > 0) { %>
+        <% logs.forEach(log => { %>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <strong>User:</strong> <%= log.username %> | 
+                    <strong>Session ID:</strong> <%= log.sessionId %><br>
+                    <strong>Login Time:</strong> <%= new Date(log.loginTime).toLocaleString() %><br>
+                    <strong>Logout Time:</strong> 
+                    <%= log.logoutTime ? new Date(log.logoutTime).toLocaleString() : "Still active" %>
+                </div>
+                <div class="card-body">
+<% if (log.productsSold && log.productsSold.length > 0) { %>
+    <h5 class="mt-4">Products Sold</h5>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% log.productsSold.forEach(product => { %>
+                <tr>
+                    <td><%= product.name %></td>
+                    <td><%= product.quantity %></td>
+                    <td>₦<%= product.price.toLocaleString() %></td>
+                    <td>₦<%= (product.quantity * product.price).toLocaleString() %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+<% } else { %>
+    <p>No products sold during this session.</p>
+<% } %>
+
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="alert alert-info">No session logs found.</div>
+    <% } %>
+
+    <a href="/admin" class="btn btn-secondary">Back to Admin Dashboard</a>
+</div>
+
+<%- include('partials/footer'); -%>

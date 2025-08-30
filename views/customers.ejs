@@ -1,0 +1,89 @@
+<%- include('partials/header'); -%>
+    <div id="sidebar">
+        <div class="list-group">
+            <a href="/admin/users" class="btn btn-lg btn-secondary " style="width: 100%;text-align: left;">
+                <img src="/icons/people-fill.svg" alt="" width="25" height="25" title="Tag"> Users</a>
+            <a href="/admin/create_user" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/person-plus-fill.svg" alt="" width="25" height="25" title="Tag"> Create new user</a>
+            <a href="/admin/products" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/tag-fill.svg" alt="" width="25" height="25" title="Tag">Products List</a>
+            <a href="/admin/newproduct" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/file-diff-fill.svg" alt="" width="25" height="25" title="Tag">Add new products</a>
+            <a href="/sale" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/minecart-loaded.svg" alt="" width="25" height="25" title="Tag">Store</a>
+            <a href="/sale/history" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/minecart.svg" alt="" width="25" height="25" title="Tag">History</a>
+            <a href="/admin/customers" class="btn btn-lg btn-secondary active" style="width: 100%;text-align: left;">
+                <img src="/icons/people.svg" alt="" width="25" height="25" title="Tag">Customers page</a>
+            <a href="/admin/customers/new_customer" class="btn btn-lg btn-secondary " style="width: 100%;text-align: left;">
+                <img src="/icons/people.svg" alt="" width="25" height="25" title="Tag">Add Customer</a>
+
+            <a href="/logout" class="btn btn-lg btn-danger" style="width: 100%;text-align: left;">
+                <img src="/icons/eject.svg" alt="" width="25" height="25" title="Tag">Logout</a>
+        </div>
+    </div>
+
+    <div id="data">
+        <br>
+        <center>
+            <h3>customers List</h3>
+            <a class="btn btn-sm btn-secondary" href="/admin/customers/new_customer">Add New Customer</a>
+        </center>
+        <br>
+        <div>
+            <center>
+                <div class="row text-center" style="display:flex; flex-wrap: wrap;" id="main">
+                    <% customers.forEach(function(customer) { %>
+
+                        <div class="col-md-4 col-sm-6" id="size">
+                            <div class="card" style="width: 18rem; background-color: gray;">
+                                <a href="/customers/<%= customer._id %>/purchaseHistory">
+                                    <!-- <img src="/images/img_avatar.png" width="200px" height="200px" class="card-img-top" alt="customer"> -->
+                                    <div class="card-body">
+                                        <h5 class="card-title" style="color: aliceblue; font-weight: bolder;">
+
+                                            <%= customer.name.toUpperCase() %>
+                                        </h5>
+                                </a>
+                                <a class="btn btn-sm btn-info" id="edit" href="/admin/customers/<%= customer._id %>/edit">Update</a>
+                                <!-- Button trigger modal -->
+                                <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#modal<%=customer._id%>">
+                Delete
+              </button>
+
+                                <!-- Modal -->
+                                <div class="modal fade" id="modal<%=customer._id%>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="exampleModalLabel">Delete customer</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete the
+                                                <%= customer.name.toUpperCase() %>?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                                                <form id="delete-form" action="/admin/customers/<%= customer._id %>?_method=DELETE" method="POST">
+                                                    <input id="" type="submit" class="btn btn-sm btn-danger" value="Delete">
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                </div>
+            </center>
+        </div>
+    </div>
+
+
+
+
+    <%- include('partials/footer'); -%>

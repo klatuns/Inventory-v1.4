@@ -1,0 +1,57 @@
+<%- include("partials/header") %>
+
+<div class="stable_top">
+        <h2 class="head h1">
+            Session Logs for <%= user.firstname.toUpperCase() %> <%= user.lastname.toUpperCase() %>
+        </h2>
+       <center><div style="color: aliceblue; font-weight: bolder; font-size: larger;"><img src="/icons/phone.svg" alt="" width="25" height="25" title="Phone number" >Phone Number: +234 <%= user.tel%>
+        <a href="/sale/by-cashier?name=<%= encodeURIComponent(user.firstname.toUpperCase() + ' ' + user.lastname.toUpperCase()) %>"
+ class="btn btn-primary">
+  View Sales History
+</a>
+    <a href="/admin/users" class="btn btn-secondary">← Back to Users</a></div>
+        </center></div>
+
+<div class="container mt-4">
+    
+    
+
+    <% if (logs.length === 0) { %>
+        <p>No session logs found for this user.</p>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Login Time</th>
+                        <th>Logout Time</th>
+                        <th>Session Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% logs.forEach((log, index) => { %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td><%= log.loginTime.toLocaleString() %></td>
+                            <td><%= log.logoutTime ? log.logoutTime.toLocaleString() : 'Still Logged In' %></td>
+                            <td>
+                                <% if (log.logoutTime) {
+                                    const durationMs = new Date(log.logoutTime) - new Date(log.loginTime);
+                                    const minutes = Math.floor(durationMs / 60000);
+                                    const seconds = Math.floor((durationMs % 60000) / 1000);
+                                %>
+                                    <%= minutes %>m <%= seconds %>s
+                                <% } else { %>
+                                    —
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+    <a href="/admin" class="btn btn-secondary">Back to Admin Dashboard</a>
+</div>
+<%- include('partials/footer'); -%>

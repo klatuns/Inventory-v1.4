@@ -1,0 +1,152 @@
+<%- include('partials/header'); -%>
+    <div class="stable_top" style="font-family: sans-serif;">
+        <h2 class="head h1">
+            <%= customer.name.toUpperCase() %>
+        </h2>
+        <div class="row" style="display:flex; width: 100%;" id="main">
+            <div class="customerdetails col-md-6">
+                <h4><img src="/icons/phone.svg" alt="" width="25" height="25" title="Tag">Phone Number: +234
+                    <%= customer.tel %>
+                </h4>
+                <h4><img src="/icons/phone.svg" alt="" width="25" height="25" title="Tag">Address:
+                    <%= customer.address %>
+                </h4>
+            </div>
+            <div class=" customerdetails col-md-6">
+                <h5 style="font-weight: bolder;">Total Amount: NGN
+                    <span style="font-size: 1em; color: rgb(85, 200, 245);"><%= totalAmount %></span>
+                </h5>
+                <h5 style="font-weight: bolder;">Total Paid: NGN
+                    <span style="font-size: 1em; color: rgb(159, 216, 159);"><%= totalPaid %></span>
+                </h5>
+                <h5 style="font-weight: bolder;">Outstanding Balance: NGN
+                    <span style="font-size: 1em; color: red;"><%= outstandingBalance %></span>
+                </h5>
+            </div>
+        </div>
+        <!-- <input type="text" id="myInput" onkeyup="myFunction()" placeholder="Search payments"> -->
+        <center>
+            <a class="btn btn-sm btn-success" style="width: 24%;text-align: center;" id="edit" href="/customers/<%= customer._id %>/newPayment"><strong>Add New Payment</strong></a>
+            <a class="btn btn-sm btn-primary" style="width: 22%;text-align: center;" id="edit" href="/admin/customers/<%= customer._id %>/edit"><strong>Update Customer Details</strong></a>
+            <a class="btn btn-sm btn-info" style="width: 22%;text-align: center;" id="paymentHistory" href="/customers/<%= customer._id %>/paymentHistory"><strong>Payment History</strong></a>
+            <a href="/admin/customers" class="btn btn-sm btn-secondary" style="width: 22%;text-align: center;">← Back</a>
+        </center>
+    </div>
+
+
+    <h3 class="head h1" id="backtotop">PURCHASE HISTORY</h2>
+        <header class="jumbotron">
+            <div class="container">
+                <table id="mTable" class="table table-bordered">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>SALE TIME</th>
+                            <th>PRODUCT</th>
+                            <th>QUANTITY</th>
+                            <th>PRICE</th>
+                            <th>COST</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablebody">
+                        <% let grandTotalOfAllTotals = 0; %>
+
+                            <% purchaseHistory.forEach(function(history) { %>
+                                <tr style="border-top: 3px solid black;">
+                                    <% history.history.forEach(function(purchase) { %>
+                                        <tr id="histsum" data-sortable-date="<%= purchase.Time %>">
+                                            <td>
+                                                <!-- <%= purchase.Time ? purchase.Time.toLocaleDateString() : '' %>
+                                                <%= purchase.Time ? purchase.Time.toLocaleTimeString() : '' %> -->
+                                            </td>
+                                            <td>
+                                                <%= purchase.name %>
+                                            </td>
+                                            <td>
+                                                <%= purchase.quantity %>
+                                            </td>
+                                            <td>
+                                                <%= purchase.price %>
+                                            </td>
+                                            <td class="count-me">
+                                                <%= purchase.total %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                            <tr>
+                                                <td style="background-color: rgb(253, 254, 255); font-weight: bold;">
+                                                    Time:
+                                                    <%= history.Time.toLocaleDateString() %>
+                                                        <%= history.Time.toLocaleTimeString() %>
+                                                </td>
+                                                <td style="background-color: rgb(253, 254, 255);"></td>
+                                                <td style="background-color: rgb(253, 254, 255);"></td>
+                                                <td style="color: green; font-weight: bold; background-color: rgb(253, 254, 255);">Total Cost</td>
+                                                <td style="color: green; font-weight: bold; background-color: rgb(253, 254, 255);">
+                                                    <div>
+                                                        <%= history.history.reduce((acc, el) => acc + el.total, 0) %>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <% grandTotalOfAllTotals += history.history.reduce((acc, el) => acc + el.total, 0); %>
+                                                <% }); %>
+                                                    <tr>
+                                                        <th>Grand Total</th>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <th style="color: red;">
+                                                            <div>
+                                                                <%= grandTotalOfAllTotals %>
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </header>
+
+
+        <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#modal<%=customer._id%>">
+            Clear History
+          </button>
+
+        <!-- Modal -->
+        <div class="modal fade" id="modal<%=customer._id%>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Delete User</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to clear
+                        <%= customer.name.toUpperCase() %>
+                            purchase history?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                        <form action="/customers/<%= customer._id %>/removeAllHistory" method="POST">
+                            <button class="btn btn-danger" type="submit">Clear History</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button onclick="topFunction()" id="topBtn" title="Go to top">Top</button>
+
+        <script>
+            
+            //search with filter
+            $(document).ready(function() {
+                $("#myInput").on("keyup", function() {
+                    var value = $(this).val().toLowerCase();
+                    $("#mTable tr").filter(function() {
+                        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                    });
+                });
+            });
+        </script>
+        <%- include('partials/footer'); -%>

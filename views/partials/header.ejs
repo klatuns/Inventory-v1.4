@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/stylesheets/bootstrap.css">
+    <link rel="stylesheet" href="/stylesheets/main.css">
+    <link rel="stylesheet" href="/stylesheets/filtab.css">
+    <link rel="stylesheet" href="/stylesheets/fontawesome.css">
+    <link rel="stylesheet" href="/stylesheets/tableexport.css">
+    <link rel="stylesheet" type="text/css" href="/stylesheets/daterangepicker.css" />
+
+    <link rel="stylesheet" href="/stylesheets/jquery-ui.css">
+    <link rel="stylesheet" href="/stylesheets/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script type="text/javascript" src="/scripts/jquery-3.7.1.js"></script>
+<script src="/scripts/flatpickr.min.js"></script>
+    <script type="text/javascript" src="/scripts/bootstrap.js"></script>
+    <!-- <script type="text/javascript" src="/scripts/popper.min.js"></script> -->
+
+    <script type="text/javascript" src="/scripts/filtab.js"></script>
+    <script type="text/javascript" src="/scripts/moment.min.js"></script>
+    <!-- <script type="text/javascript" src="/scripts/daterangepicker.js"></script> -->
+    <script type="text/javascript" src="/scripts/FileSaver.min.js"></script>
+    <!-- <script type="text/javascript" src="/scripts/xlsx.full.min.js"></script> -->
+    <!-- <script type="text/javascript" src="/scripts/tableexport.js"></script> -->
+
+
+    <title>Inventory</title>
+
+
+</head>
+
+<body>
+    <nav>
+
+
+        <div class="burger">
+            <div class="line1"></div>
+            <div class="line2"></div>
+            <div class="line3"></div>
+        </div>
+        <ul class="nav-links">
+            <div class="btn-group" role="group" aria-label="Basic example">
+
+                <li>
+                    <a href="/admin/products" class="btn btn-secondary btn-sm"><img src="/icons/tag-fill.svg" alt="" width="25" height="25" title="Tag">Store</a>
+                </li>
+                <li>
+                    <a href="/admin/users" class="btn btn-secondary btn-sm"><img src="/icons/person-badge.svg" alt="" width="25" height="25" title="Tag">Staff</a>
+                </li>
+                <li>
+                    <a href="/admin/customers" class="btn btn-secondary btn-sm"><img src="/icons/people-fill.svg" alt="" width="25" height="25" title="Tag">Customers</a>
+                </li>
+
+                <li>
+                    <a href="/sale" class="btn btn-secondary btn-sm"><img src="/icons/cart-plus.svg" alt="" width="25" height="25" title="Tag">Shop</a>
+                </li>
+                <li>
+                    <a href="/admin" class="btn btn-secondary btn-sm"><img src="/icons/person-badge-fill.svg" alt="" width="25" height="25" title="Tag">Admin</a>
+                </li>
+                <li>
+                    <a href="/admin/logs" class="btn btn-secondary btn-sm"><img src="/icons/pie-chart-fill.svg" alt="" width="25" height="25" title="Tag">Logs</a>
+                </li>
+                <li>
+                    <a href="/sale/history" class="btn btn-secondary btn-sm"><img src="/icons/basket-fill.svg" alt="" width="25" height="25" title="Tag">History</a>
+                </li>
+            </div>
+        </ul>
+        <div id="log">
+            <% if (!currentUser){ %>
+                <a href="/admin/login" class="btn btn-warning">Login</a>
+
+                <% } else { %>
+
+                    <a href="/admin" class="name btn btn-info btn-sm"><img src="/icons/person-bounding-box.svg" alt="" width="25" height="25" title="Tag">
+                        <%= currentUser.firstname.toUpperCase() %>
+                            <%= currentUser.lastname.toUpperCase() %>
+                    </a>
+                    <a href="/logout" class="btn btn-danger"> <img src="/icons/eject.svg" alt="" width="25" height="25" title="Tag">Logout </a>
+                    <% } %>
+        </div>
+
+
+    </nav>
+    <div class="space-fix"></div>
+    <% if (error && error.length > 0) {%>
+        <center>
+            <div class="alert alert-danger" style="width: fit-content;">
+                <%= error%>
+                    <button type="button" class="close btn btn-sm btn-danger" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button></div>
+        </center>
+        <%} %>
+            <% if (success && success.length > 0) {%>
+                <center>
+                    <div class="alert alert-success" style="width: 30%;">
+                        <%= success%>
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button></div>
+                </center>
+                <%} %>

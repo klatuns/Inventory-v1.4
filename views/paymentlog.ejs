@@ -1,0 +1,50 @@
+<%- include('partials/header'); -%>
+
+<div class="container mt-5">
+    <h2>Payment Update Logs</h2>
+    <p><strong>Customer ID:</strong> <%= payment.customer %></p>
+
+    <% if (!payment.updateLogs || payment.updateLogs.length === 0) { %>
+        <div class="alert alert-info mt-3">No updates have been made to this payment yet.</div>
+    <% } else { %>
+        <table class="table table-bordered mt-4">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Updated By</th>
+                    <th>Updated At</th>
+                    <th>Paid (Old → New)</th>
+                    <th>Outstanding (Old → New)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% payment.updateLogs.forEach(log => { 
+                    let paidChange = log.changes.find(c => c.field === 'paid');
+                    let outstandingChange = log.changes.find(c => c.field === 'outstanding');
+                %>
+                    <tr>
+                        <td><%= log.updatedBy %></td>
+                        <td><%= log.updatedAt.toLocaleString() %></td>
+                        <td>
+                            <% if (paidChange) { %>
+                                <%= paidChange.oldValue %> → <%= paidChange.newValue %>
+                            <% } else { %>
+                                -
+                            <% } %>
+                        </td>
+                        <td>
+                            <% if (outstandingChange) { %>
+                                <%= outstandingChange.oldValue %> → <%= outstandingChange.newValue %>
+                            <% } else { %>
+                                -
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <a class="btn btn-sm btn-dark mt-3" href="javascript:history.back()">← Back</a>
+</div>
+
+<%- include('partials/footer'); -%>

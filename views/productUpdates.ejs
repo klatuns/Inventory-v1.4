@@ -1,0 +1,47 @@
+<%- include('partials/header'); -%>
+
+<div class="container">
+    
+            <h3>Update Logs</h3>
+        <table id="mTable" class="table table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th colspan="3"><%= product.name %> changes </th>
+                <tr>
+                    <th>NAME</th>
+                    <th>TIME</th>
+                    <th>CHANGES</th>
+                </tr>
+            </thead>
+            <tbody id="tablebody">
+                <% if (product.updateLogs && product.updateLogs.length > 0) { %>
+                    <% product.updateLogs.forEach(function(log) { %>
+                        <tr>
+                            <td><%= log.updatedBy %></td>
+                            <td><%= log.updatedAt.toLocaleString() %></td>
+                            
+                                <% if (log.changes.length > 0) { %>
+                                    <ul><td>
+                                        <% log.changes.forEach(function(change) { %>
+                                            <li><strong><%= change.field %></strong>: <%= change.oldValue %> → <%= change.newValue %></li>
+                                        <% }) %>
+                                    </td> </ul>
+                                <% } else { %>
+                                    <span>No changes</span>
+                                <% } %>
+                                    
+                           
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="3">No updates available for this product.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    
+    <a href="\admin\products" class="btn btn-secondary">Back to all products</a>
+</div>
+
+<%- include('partials/footer'); -%>

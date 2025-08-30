@@ -1,0 +1,521 @@
+<%- include('partials/header2'); -%>
+
+
+    <div class="container">
+        <div class="jumbotron">
+            <div class="contents" style="border: 2px solid rgb(13, 13, 14); background-color: rgb(92, 92, 89);">
+                <div id="MyClockDisplay" class="clock" onload="showTime()"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+
+
+                    <form name="ShoppingList">
+                        <fieldset>
+                            <legend>Shopping cart</legend>
+
+
+                            <select size="3" class="form-control" name="customers" id="customers">
+                                <% customers.forEach(function(customer){ %>
+                                    <option value="<%= customer.id %>" id="option">
+                                        <%= customer.name.toUpperCase() %>
+                                    </option>
+                                <% }); %>
+                            </select>
+<label for="category">Category</label>
+     <select class="form-control" name="category" id="categoryFilter" style="width: 60%;">
+
+        
+        <option value="">All Categories</option>
+        <% categories.forEach(category => { %>
+          <option value="<%= category._id %>"><%= category.name %></option>
+        <% }); %>
+      </select>
+
+                            <input style="width: 300px;" class="form-control" type="text" id="searchFilter" placeholder="Search for product" onkeyup="FilterItems(this.value);" />
+                           <select size="3" class="form-control" name="products" id="products">
+  <% products.forEach(function(product){ %>
+    <option 
+      value="<%= product.id %>" 
+      name="name" 
+      data-category="<%= product.category ? product.category._id : 'none' %>">
+      <%= product.name.toUpperCase() %> - ₦<%= product.price %>
+    </option>
+  <% }); %>
+</select>
+
+
+                            <h4> Quantity: </h4>
+                            <input type="number" class="form-control-sm" name="data" id="quantity" value="1" min="1" style="width: 70px;" required>
+                            <span id="quantityMessage" style="color: red;"></span>
+                            <div><span> Total= ₦ </span>
+                                <h2 id="total"> 0</h2>
+                            </div>
+                            <input id="saveBtn" class="btn btn-lg btn-info" type="button" value="Purchase" onclick="SaveItem()" style="width: 50%;">
+
+                        </fieldset>
+
+                    </form>
+                </div>
+
+                <div class="col-md-6">
+                    <center>
+                        <div id="items_table">
+
+                            <h2>Shopping List</h2>
+
+                            <table class="table" border="1" cellpadding="3" id="list" style="width: auto;" name="list"></table>
+
+                            <div id="calcTotal"> TOTAL: ₦ <span id="sum"></span></div>
+                            CASHIER:<h6 id="cashier"><strong>  <%= currentUser.firstname.toUpperCase() %> <%= currentUser.lastname.toUpperCase() %> </strong></h6>
+                           <div id="paymentOption" class="payment-option" style="font-weight: bolder;">
+                            <div id="paymentOption" class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="cash" value="cash">
+                             <label class="form-check-label" for="cash">CASH</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="transfer" value="transfer">
+                            <label class="form-check-label" for="transfer">TRANSFER</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="credit" value="credit">
+                            <label class="form-check-label" for="credit">CREDIT</label>
+                            </div>
+                           </div>
+                            <button id="print" class="btn btn-secondary" onclick="printData(customers)"><img src="/icons/printer.svg"
+                                alt="" width="25" height="25" title="Tag">Print</button>
+                            <input id="clear" class="btn btn-dark" type="button" value="Clear" onclick="ClearAll()">
+
+                        </div>
+                    </center>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            //Payment option selection
+            function getSelectedPaymentOption() {
+  const radios = document.getElementsByName("inlineRadioOptions");
+  for (let radio of radios) {
+    if (radio.checked) {
+      return radio.value;
+    }
+  }
+  return null; // if none selected
+}
+
+
+            var customers = JSON.parse('<%- JSON.stringify(customers) %>');
+           
+
+            var quanTot = 0;
+            var prods = JSON.parse('<%- JSON.stringify(products) %>');
+            let price = 0;
+            let quantity = 1;
+            let total = 0;
+
+            let elProducts = document.getElementById("products");
+            let elQuantity = document.getElementById("quantity");
+            let elTotal = document.getElementById("total");
+            let purchaseBtn = document.getElementById("saveBtn")
+
+
+            elProducts.addEventListener("change", function(el) {
+                let id = el.target.value;
+                prods.forEach((element, index) => {
+                    if (element._id === id) {
+                        quanTot = element;
+                        price = element.price;
+                        elQuantity.innerText = "1";
+                        calculateAndShowTotal(price, quantity)
+
+                        // Disable or enable the quantity input based on conditions
+                        let quantityInput = document.getElementById("quantity");
+                        let quantityMessage = document.getElementById("quantityMessage");
+                        quantityInput.disabled = element.quantity <= 0 || element.quantity < quantity;
+
+                        // Display a message if quantity is disabled
+                        if (quantityInput.disabled) {
+                            quantityMessage.innerText = "Not enough quantity available.";
+                        } else {
+                            quantityMessage.innerText = ""; // Clear the message
+                        }
+                    }
+                });
+            });
+
+            elQuantity.addEventListener("change", function(el) {
+                quantity = parseInt(el.target.value);
+                calculateAndShowTotal(price, quantity)
+            });
+
+            var calculateAndShowTotal = function(price, quantity) {
+                total = price * quantity;
+                if (price > 0 && quantity > 0) {
+                    elTotal.innerText = total;
+                } else {
+                    elTotal.innerText = 0;
+                }
+            };
+
+
+
+            // SALE TABLE
+    
+            //Function below might be redundant.
+            function CheckBrowser() {
+                if ('sessionStorage' in window && window['sessionStorage'] !== null) {
+                    // We can use sessionStorage object to store data.
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            // Dynamically populate the table with shopping list items.
+            function doShowAll() {
+                if (CheckBrowser()) {
+                    var key = "";
+                    var list = "<tr ><th>Product</th><th>Quantity</th><th>Price</th></tr>\n";
+                    var i = 0;
+                    //For a more advanced feature, you can set a cap on max items in the cart.
+                    for (i = 0; i <= sessionStorage.length - 1; i++) {
+                        key = sessionStorage.key(i);
+                        list += "<tr id='" + key + "'><td>" + JSON.parse(sessionStorage.getItem(key)).name.toUpperCase() + "</td>\n<td>" +
+                            JSON.parse(sessionStorage.getItem(key)).quantity + "</td>\n<td>" +
+                            (JSON.parse(sessionStorage.getItem(key)).price * JSON.parse(sessionStorage.getItem(key)).quantity) + "</td><td class='close'>X</td></tr>\n";
+                    }
+                    //If no item exists in the cart.
+                    if (list == "<tr ><th>Product</th><th>Quantity</th><th>Price</th></tr>\n") {
+                        list += "<tr><td><i>empty</i></td>\n<td><i>empty</i></td>\n<td><i>empty</i></td></tr>\n";
+                    }
+                    //Bind the data to HTML table.
+
+                    document.getElementById('list').innerHTML = list;
+                } else {
+                    alert('Cannot save shopping list as your browser does not support HTML 5');
+                }
+            }
+            var tableArr = []
+
+
+            function SaveItem() {
+
+                var id = document.forms.ShoppingList.products.value;
+                var data = document.forms.ShoppingList.data.value;
+                var receiptKey = generateRandomKey();
+
+                var product = prods.find((element, index) => {
+                    return (element._id === id)
+
+                })
+                var prodObj = {
+                    name: product.name,
+                    quantity: data,
+                    price: product.price,
+                    name: product.name,
+
+                }
+                if (quantity <= 0) {
+                    alert("Check the Quantity")
+                } else
+
+                if (product.quantity === 0 || product.quantity < quantity) {
+                    alert("Not enough Quantity");
+                } else {
+                    // Disable or enable the quantity input based on conditions
+                    let quantityInput = document.getElementById("quantity");
+                    let quantityMessage = document.getElementById("quantityMessage");
+                    quantityInput.disabled = product.quantity <= 0 || product.quantity < quantity;
+
+                    // Display a message if quantity is disabled
+                    if (quantityInput.disabled) {
+                        quantityMessage.innerText = "Not enough quantity available.";
+                    } else {
+                        quantityMessage.innerText = ""; // Clear the message
+                    }
+
+                    // Fetch the current quantity from the HTML or tableArr
+                    let currentQuantity = quantityInput.disabled ?
+                        parseInt(prodObj.quantity) // Use the original quantity if disabled
+                        :
+                        parseInt(quantityInput.value); // Use the updated quantity
+
+                    // Update the prodObj with the current quantity
+                    prodObj.quantity = currentQuantity;
+                    // Check if the product already exists in session storage
+                    if (sessionStorage.getItem(product._id)) {
+                        // Update the existing entry in session storage
+                        sessionStorage.setItem(product._id, JSON.stringify(prodObj));
+                    } else {
+                        // Add a new entry to session storage
+                        sessionStorage.setItem(product._id, JSON.stringify(prodObj));
+                    }
+
+                    // Update the tableArr with the current entry
+                    let existingIndex = tableArr.findIndex((entry) => entry.id === product._id);
+                    if (existingIndex !== -1) {
+                        tableArr[existingIndex] = {
+                            id: product._id,
+                            data: data,
+                            price: product.price,
+                            name: product.name,
+                            quantity: currentQuantity,
+                        };
+                    } else {
+                        tableArr.push({
+                            id: product._id,
+                            data: data,
+                            price: product.price,
+                            name: product.name,
+                            quantity: currentQuantity,
+                        });
+                    }
+                    doShowAll();
+                    sum();
+
+
+
+                }
+
+
+            }
+
+
+            function updateDatabase(id, quantity) {
+
+                const data = {
+                    quantity: parseInt(quantity)
+                };
+
+
+
+                //! updating the quantity
+                fetch(`/product/${id}`, {
+                        method: 'PUT', // or 'PUT'
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: JSON.stringify({
+                            quantity: parseInt(quantity)
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+
+                    })
+                    .catch((error) => {
+
+                    });
+            }
+
+
+            function ClearAll() {
+                sessionStorage.clear();
+                doShowAll();
+                tableArr = [];
+                sum();
+            }
+
+            //PRINTING THE RECEIPT
+            var newWin;
+            var customer = [];
+            var receiptKey;
+
+            function printData(customers, receiptKey) {
+                // var option = document.getElementById("option");
+                const fullName = document.getElementById("cashier").innerText.replace("Cashier ", "");
+                let selectedCustomerId = document.getElementById("customers").value;
+                receiptKey = generateRandomKey();
+                let selectedCustomer = customers.find((element) => {
+                    return (element._id === selectedCustomerId);
+                });
+
+
+
+                tableArr.forEach(totalQ => {
+                    let prodObj = JSON.parse(sessionStorage.getItem(totalQ.id));
+                    updateDatabase(totalQ.id, totalQ.quantity); // Use the current quantity from tableArr
+                })
+
+                var date = new Date();
+                var year = date.getFullYear();
+                var month = date.getMonth() + 1;
+                var day = date.getDate();
+                var divToPrint = document.getElementById("list");
+                var calcTotal = document.getElementById("calcTotal");
+                var saleTime = document.getElementById("MyClockDisplay");
+                var cashier = document.getElementById("cashier");
+const paymentOption = document.querySelector('input[name="paymentOption"]:checked')?.value;
+                var receiptKey = generateRandomKey();
+                var receiptData = {
+                    customer: selectedCustomer,
+                    products: tableArr,
+                    cashier: fullName,
+                    receiptKey: receiptKey,
+                    paymentOption: getSelectedPaymentOption()
+                    
+                };
+                
+                fetch(`/sale/history`, {
+                        method: 'post', // or 'PUT'
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                        },
+                       
+                        body: JSON.stringify(receiptData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Receipt Data:', data);
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                    });
+
+                ////////////////////////////////////////////
+
+                newWin = window.open("/sale/receipt", "receipt");
+
+                newWin.document.write("<strong>STORE NAME </strong>");
+                newWin.document.write("<br>PHONE NO: 080********");
+                newWin.document.write("<br>ADDRESS: *********** <br>");
+                newWin.document.write(divToPrint.outerHTML);
+                newWin.document.write("<strong>" + calcTotal.outerHTML + "</strong>");
+                newWin.document.write("<strong><i>" + cashier.innerText + "</i>" + "<br> ");
+                newWin.document.write(day + "/" + month + "/" + year + "  " + saleTime.outerHTML + "<br>");
+                newWin.document.write("<br> Invoice ID:" + receiptKey);
+                newWin.document.write("<strong>PAYMENT OPTION: </strong>" + receiptData.paymentOption.toUpperCase());
+
+                newWin.print();
+                //! saving the printing 
+
+                ClearAll();
+                newWin.close();
+                location.reload(true);
+
+                // } else {
+                //     console.error('Selected customer not found.');
+                // }
+            }
+
+            function showTime() {
+                var date = new Date();
+                var h = date.getHours(); // 0 - 23
+                var m = date.getMinutes(); // 0 - 59
+                var s = date.getSeconds(); // 0 - 59
+                var session = "AM"
+
+                if (h == 0) {
+                    h = 12;
+                    session = "AM"
+                }
+
+                if (h > 12) {
+                    h = h - 12;
+                    session = "PM";
+                }
+
+                h = (h < 10) ? "0" + h : h;
+                m = (m < 10) ? "0" + m : m;
+                s = (s < 10) ? "0" + s : s;
+
+                var time = h + ":" + m + ":" + s + " " + session;
+                document.getElementById("MyClockDisplay").innerText = time;
+                document.getElementById("MyClockDisplay").textContent = time;
+
+                setTimeout(showTime, 1000);
+
+            }
+
+            showTime();
+
+
+
+            function sum() {
+                let rows = document.querySelectorAll("table tr td:nth-child(3)");
+                let sum = 0;
+                for (let i = 0; i < rows.length; i++) {
+                    sum += Number(rows[i].textContent);
+                }
+
+                document.getElementById("sum").textContent = sum || 0;
+            }
+
+
+            //SEARCHING SELECT TAG
+            var ddlText, ddlValue;
+
+            function CacheItems() {
+                ddlText = new Array();
+                ddlValue = new Array();
+
+                for (var i = 0; i < elProducts.options.length; i++) {
+                    ddlText[ddlText.length] = elProducts.options[i].text;
+                    ddlValue[ddlValue.length] = elProducts.options[i].value;
+                }
+            }
+            window.onload = CacheItems;
+
+            function FilterItems(value) {
+                elProducts.options.length = 0;
+                for (var i = 0; i < ddlText.length; i++) {
+                    if (ddlText[i].toLowerCase().indexOf(value) != -1 || ddlText[i].toUpperCase().indexOf(value) != -1) {
+                        AddItem(ddlText[i], ddlValue[i]);
+                    }
+                }
+            }
+
+            function AddItem(text, value) {
+                var opt = document.createElement("option");
+                opt.text = text;
+                opt.value = value;
+                elProducts.options.add(opt);
+            }
+            document.getElementById("list").addEventListener('click', function(e) {
+                if (e.target.classList.contains('close')) {
+                    const parent = e.target.parentNode;
+                    sessionStorage.removeItem(parent.id)
+                    const index = tableArr.findIndex(e => e.id == parent.id)
+                    tableArr.splice(index, 1)
+                    parent.remove();
+                }
+                sum();
+            })
+
+            //RANDOM KEY GENERATOR
+            const generateRandomKey = () => {
+                const length = 6; // Adjust the length of the key as needed
+                const characters = '0123456789';
+                let result = '';
+
+                for (let i = 0; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * characters.length);
+                    result += characters.charAt(randomIndex);
+                }
+
+                return result;
+            };
+
+            //Category Filter
+             document.getElementById("categoryFilter").addEventListener("change", function () {
+    const selectedCategory = this.value;
+    const productOptions = document.querySelectorAll("#products option");
+
+    productOptions.forEach(option => {
+      const productCategory = option.getAttribute("data-category");
+      if (!selectedCategory || productCategory === selectedCategory) {
+        option.style.display = "block";
+      } else {
+        option.style.display = "none";
+      }
+    });
+
+    // Reset selection after filtering
+    document.getElementById("products").selectedIndex = -1;
+  });
+        </script>
+
+
+        <%- include('partials/footer2'); -%>

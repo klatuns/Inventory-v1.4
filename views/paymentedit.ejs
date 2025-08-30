@@ -1,0 +1,43 @@
+<%- include('partials/header'); -%>
+
+<div id="data" style="height: 600px;">
+  <div class="container">
+    <h1 style="text-align: center; padding-top: 70px;">Edit Payment</h1>
+
+    <div style="width: 30%; margin: 25px auto;">
+      <form method="POST" action="/admin/payments/<%= payment._id %>?_method=PUT">
+        <strong>Total Amount:</strong>
+        <div class="form-group">
+          <input class="form-control" type="text" value="<%= payment.amount %>" disabled>
+        </div>
+
+        <strong>Already Paid:</strong>
+        <div class="form-group">
+          <input class="form-control" type="text" value="<%= payment.paid %>" disabled>
+        </div>
+
+        <strong>Outstanding:</strong>
+        <div class="form-group">
+          <input class="form-control" type="text" value="<%= payment.outstanding %>" disabled>
+        </div>
+
+        <% if (payment.paid < payment.amount) { %>
+          <strong> Add More Payment:</strong>
+          <div class="form-group">
+            <input class="form-control" type="number" name="payment[paid]" min="1" placeholder="Enter new payment" required>
+          </div>
+
+          <button type="submit" class="btn btn-lg btn-primary btn-block">Save</button>
+        <% } else { %>
+          <div class="alert alert-success text-center" role="alert">
+            ✅ Payment Completed
+          </div>
+        <% } %>
+      </form>
+
+      <a id="back" class="btn btn-sm btn-dark mt-2" href="/admin/customers">Go Back</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer'); -%>

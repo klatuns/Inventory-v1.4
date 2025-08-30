@@ -1,0 +1,109 @@
+<%- include('partials/header') %>
+
+
+          <div class="stable_top">
+        <h2 class="head h1">
+           <%= name.toUpperCase() %> SALES HISTORY    </h2>
+       <center>
+        <button onclick="exportTableToExcel('salestable')" class="btn btn-primary">Export to Excel</button>
+    <a href="/admin/users" class="btn btn-secondary">← Back to Users</a>
+        </center></div>
+        
+        <div class="container mt-4">
+            <br>
+            <br>
+            <br>
+            <br>
+   <h4>Daily Sales Chart</h4>
+        
+
+
+    <% if (sales.length === 0) { %>
+        <p>No sales records found for this user.</p>
+    <% } else { %>
+        
+
+        <canvas id="salesChart" width="50" height="20"></canvas>
+        <table id="salestable" class="table table-bordered">
+            
+            <thead class="thead-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Products</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% sales.forEach(sale => { %>
+                    <tr> <ul></ul>
+                        <td><%= sale.Time.toLocaleString() %></td>
+                        <td>
+                           
+                                <% sale.history.forEach(item => { %>
+                                    <li>Item: <%= item.name %>,  Qty: <%= item.quantity %>, Total: NGN <%= item.total %></li>
+                                <% }) %>
+                            
+                        </td>
+                        <td>
+                            NGN <%= sale.history.reduce((sum, item) => sum + item.total, 0) %>
+                        </td></ul>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+    
+</div>
+
+
+<script>
+function exportTableToExcel(tableID, filename = 'sales_data.xls') {
+    const table = document.getElementById(tableID);
+    const dataType = 'application/vnd.ms-excel';
+    const tableHTML = table.outerHTML.replace(/ /g, '%20');
+
+    const link = document.createElement("a");
+    document.body.appendChild(link);
+
+    link.href = 'data:' + dataType + ', ' + tableHTML;
+    link.download = filename;
+    link.click();
+    document.body.removeChild(link);
+};
+
+  // Chart logic
+    const ctx = document.getElementById('salesChart').getContext('2d');
+
+    const chartLabels = <%- JSON.stringify(chartLabels) %>;
+    const chartData = <%- JSON.stringify(chartData) %>;
+
+    const salesChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Total Sales per Day: ₦',
+                data: chartData,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => '₦' + value.toLocaleString()
+                    }
+                }
+            }
+        }
+    });
+
+    
+
+</script>
+
+
+<%- include('partials/footer') %>

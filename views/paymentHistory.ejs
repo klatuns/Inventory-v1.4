@@ -1,0 +1,191 @@
+<%- include('partials/header2'); -%>
+
+    <div class="stable_top" style="font-family: sans-serif;">
+        <h2 class="head h1">
+            <%= customer.name.toUpperCase() %>
+        </h2>
+        <div class="row" style="display:flex; width: 100%;" id="main">
+            <div class="customerdetails col-md-6">
+                <h4><img src="/icons/phone.svg" alt="" width="25" height="25" title="Tag"> Phone Number: +234
+                    <%= customer.tel %>
+                </h4>
+                <h4><img src="/icons/phone.svg" alt="" width="25" height="25" title="Tag">Address:
+                    <%= customer.address %>
+                </h4>
+            </div>
+            <div class=" customerdetails col-md-6">
+                <h5 style="font-weight: bolder;">Total Amount: NGN
+                    <span id="totalval" style="font-size: 1em;color:rgb(85, 200, 245);">0</span>
+                </h5>
+                <h5 style="font-weight: bolder;">Total Paid: NGN
+                    <span id="paidval" style="font-size: 1em; color:rgb(159, 216, 159);">0</span>
+                </h5>
+                <h5 style="font-weight: bolder;">Outstanding Balance: NGN
+                    <span id="outstandingval" style="font-size: 1em; color: red;">0</span>
+                </h5>
+            </div>
+        </div>
+        <!-- <input type="text" id="myInput" onkeyup="myFunction()" placeholder="Search payments"> -->
+        <center>
+            <a class="btn btn-sm btn-success" style="width: 24%;text-align: center;" id="edit" href="/customers/<%= customer._id %>/newPayment"><strong>Add New Payment</strong></a>
+            <a class="btn btn-sm btn-primary" style="width: 22%;text-align: center;" id="edit" href="/admin/customers/<%= customer._id %>/edit"><strong>Update Customer Details</strong></a>
+            <a class="btn btn-sm btn-info" style="width: 22%;text-align: center;" id="purchaseHistory" href="/customers/<%= customer._id %>/purchaseHistory"><strong>Purchase History</strong></a>
+            <a href="/admin/customers" class="btn btn-sm btn-secondary" style="width: 22%;text-align: center;">← Back</a>
+        </center>
+    </div>
+
+
+    <h3 class="head h1" id="backtotop">PAYMENT HISTORY</h2>
+
+        <header class="jumbotron">
+            <div class="container">
+
+                <table id="mTable" class="table table-bordered">
+                    <thead class="thead-dark">
+                        <tr class="header">
+                            <th onclick="sortTable(0)" scope="col" scope="col">DATE </th>
+                            <th onclick="sortTable(1)" scope="col" scope="col">AMOUNT</th>
+                            <th onclick="sortTable(2)" scope="col" scope="col">PAID</th>
+                            <th onclick="sortTable(3)" scope="col" scope="col">OUTSTANDING</th>
+                            <th onclick="sortTable(3)" scope="col" scope="col">ACTIONS</th>
+                            <th onclick="sortTable(3)" scope="col" scope="col">STATUS</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody id="tablebody">
+                        <%
+    let totalAmount = 0;
+    let totalPaid = 0;
+    let totalOutstanding = 0;
+  %>
+                            <% payments.forEach(function(payment) { %>
+                                <%
+          totalAmount += payment.amount;
+          totalPaid += payment.paid;
+          totalOutstanding += payment.outstanding;
+
+        %>
+                                    <tr>
+                                        <!-- <tr id="histsum" data-sortable-date="<%= payment.Time %>"></tr> -->
+                                        <td style="font-weight: bolder;">Time:
+                                            <%= payment.Time.toLocaleDateString() %>
+                                                <%= payment.Time.toLocaleTimeString() %>
+                                        </td>
+                                        <td>NGN
+                                            <%= payment.amount %>
+                                        </td>
+                                        <td>NGN
+                                            <%= payment.paid %>
+                                        </td>
+                                        <td>NGN
+                                            <%= payment.outstanding %>
+                                        </td>
+                                         <td>
+                                            <a class="btn btn-sm btn-warning" href="/admin/payments/<%= payment._id %>/logs">View Logs</a>
+
+                                        <a class="btn btn-sm btn-info" id="edit" href="/admin/payments/<%= payment._id %>/edit">Update</a>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#modal<%= payment._id %>">Delete</button>
+                                        <!-- Modal -->
+                                        <div class="modal fade" id="modal<%= payment._id %>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                            <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="exampleModalLabel">Delete Product</h5>
+                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Are you sure you want to delete the product?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                                                        <form id="delete-form" action="/admin/payments/<%= payment._id %>?_method=DELETE" method="POST">
+                                                            <input id="" type="submit" class="btn btn-sm btn-danger" value="Delete">
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                    <td>
+    <% if (payment.outstanding <= 0) { %>
+        <span class="badge badge-success">Payment Complete</span>
+    <% } else { %>
+        <span class="badge badge-warning">Payment incomplete</span>
+    <% } %>
+</td>
+                                    </tr>
+                                    
+                                    <% }); %>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="totaldetails" style="display: none;">
+                <strong>Total Amount:</strong>
+                <span id="totalamount"><%= totalAmount %></span>
+
+
+                <strong>Total Paid:</strong>
+                <span id="totalpaid"><%= totalPaid %> </span>
+
+
+                <strong>Outstanding Balance:</strong>
+                <span id="outstandingbal"><%= totalOutstanding %>
+        </span>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#modal<%=customer._id%>">
+                Clear History
+              </button>
+
+            <!-- Modal -->
+            <div class="modal fade" id="modal<%=customer._id%>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Delete User</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to clear
+                            <%= customer.name.toUpperCase() %>
+                                Payment history?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                            <form action="/customers/<%= customer._id %>/removePaymentHistory" method="POST">
+                                <button class="btn btn-danger" type="submit">Clear History</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </header>
+        <button onclick="topFunction()" id="topBtn" title="Go to top">Top</button>
+
+        <script>
+            let outstandingbal = document.getElementById("outstandingbal").textContent;
+            let totalamount = document.getElementById("totalamount").textContent;
+            let totalpaid = document.getElementById("totalpaid").textContent;
+            document.getElementById("outstandingval").textContent = outstandingbal;
+            document.getElementById("totalval").textContent = totalamount;
+            document.getElementById("paidval").textContent = totalpaid;
+
+            $(document).ready(function() {
+                $("#myInput").on("keyup", function() {
+                    var value = $(this).val().toLowerCase();
+                    $("#myTable tr").filter(function() {
+                        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                    });
+                });
+            });
+        </script>
+
+        <%- include('partials/footer'); -%>

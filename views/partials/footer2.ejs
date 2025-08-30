@@ -1,0 +1,31 @@
+<script src="/scripts/app.js"></script>
+<script>
+  let idleTime = 0;
+  const logoutAfter = 3 * 60 * 1000; // 10 minutes
+  let idleTimer;
+
+  function resetTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      // Confirm session before redirecting
+      fetch('/check-session')
+        .then(res => {
+          if (res.status === 200) {
+            window.location.href = "/logout";
+          } else {
+            clearTimeout(idleTimer); // Stop the timer if already logged out
+          }
+        })
+        .catch(() => clearTimeout(idleTimer)); // Handle network failure
+    }, logoutAfter);
+  }
+
+  ['mousemove', 'keydown', 'scroll', 'click'].forEach(evt => {
+    document.addEventListener(evt, resetTimer, false);
+  });
+
+  resetTimer();
+</script>
+</body>
+
+</html>

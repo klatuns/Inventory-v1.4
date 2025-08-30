@@ -1,0 +1,92 @@
+<%- include('partials/header'); -%>
+ <div id="sidebar">
+        <div class="list-group">
+
+            <a href="/admin/users" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/people-fill.svg" alt="" width="25" height="25" title="Tag"> Users</a>
+            <a href="/admin/create_user" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/person-plus-fill.svg" alt="" width="25" height="25" title="Tag"> Create new user</a>
+
+            <a href="/admin/products" class="btn btn-lg btn-secondary active" style="width: 100%;text-align: left;">
+                <img src="/icons/tag-fill.svg" alt="" width="25" height="25" title="Tag">Products List</a>
+            <a href="/admin/newproduct" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/file-diff-fill.svg" alt="" width="25" height="25" title="Tag">Add new products</a>
+            <a href="/sale" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/minecart-loaded.svg" alt="" width="25" height="25" title="Tag">Sales page</a>
+            <a href="/admin/customers" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/people.svg" alt="" width="25" height="25" title="Tag">Customers page</a>
+            <a href="/admin/Customers/new_customer" class="btn btn-lg btn-secondary" style="width: 100%;text-align: left;">
+                <img src="/icons/people.svg" alt="" width="25" height="25" title="Tag">Add Customer</a>
+
+        </div>
+    </div>
+    <div class="container">
+
+        <h1 style="text-align: center">UPDATE
+            <%= product.name.toUpperCase() %>
+        </h1>
+        <div style="width: 30%; margin: 25px auto;">
+            <form action="/admin/products/<%= product._id %>?_method=PUT" method="POST">
+                Code:
+                <div class="form-group">
+                    <input class="form-control" type="text" name="product[code]" value="<%= product.code %>" minlength="3" required>
+                </div>
+                Product Name:
+                <div class="form-group">
+                    <input class="form-control" type="text" name="product[name]" value="<%= product.name %>" minlength="3" required>
+                </div>
+                Product price:
+                <div class="form-group">
+                    <input class="form-control" type="number" name="product[price]" value="<%= product.price %>" required>
+                </div>
+                Product Quantity:
+                <div class="form-group">
+                    <input class="form-control" type="number" name="product[quantity]" value="<%= product.quantity %>" required>
+                </div>
+                Product Description:
+                <div class="form-group">
+                    <input class="form-control" type="text" name="product[description]" value="<%= product.description %>" required>
+                </div>
+
+
+                <button type="button" class="btn btn-lg btn-primary " data-toggle="modal" data-target="#exampleModal">
+                    Save
+                  </button>
+
+                <!-- Modal -->
+                <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">UPDATE
+                                    <%= product.name.toUpperCase() %>
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                            </div>
+                            <div class="modal-body">
+                                Are you sure you want to update the details?
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                                <div>
+                                    <button class="btn btn-sm btn-primary">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+            </form>
+            <a id="back" class="btn btn-sm btn-dark" href="/admin/products">← Back</a>
+        </div>
+
+    </div>
+
+
+
+    <%- include('partials/footer'); -%>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/stylesheets/bootstrap.css">
+    <link rel="stylesheet" href="/stylesheets/main.css">
+    <link rel="stylesheet" href="/stylesheets/filtab.css">
+    <link rel="stylesheet" href="/stylesheets/fontawesome.css">
+    <link rel="stylesheet" href="/stylesheets/tableexport.css">
+    <link rel="stylesheet" href="/stylesheets/jquery-ui.css">
+    <link rel="stylesheet" href="/stylesheets/flatpickr.min.css">
+    <!-- <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> -->
+
+    <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script> -->
+    <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script> -->
+
+    <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+    <!-- <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script> -->
+    <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script> -->
+    <!-- <script type="text/javascript" src="/scripts/popper.min.js"></script> -->
+    <script src="/scripts/jquery-3.7.1.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js"></script> -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="/scripts/filtab.js"></script>
+    <script src="/scripts/flatpickr.min.js"></script>
+    <!-- <script src="/scripts/moment.min.js"></script> -->
+    <script type="text/javascript" src="/scripts/FileSaver.min.js"></script>
+    <script type="text/javascript" src="/scripts/tableexport.js"></script>
+    <script src="/scripts/bootstrap.js"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.js"></script> -->
+    <script>
+        function ClearAll() {
+            sessionStorage.clear();
+        }
+        ClearAll()
+    </script>
+
+
+    <title>Inventory</title>
+
+</head>
+
+<body>
+    <nav>
+        <div class="burger">
+            <div class="line1"></div>
+            <div class="line2"></div>
+            <div class="line3"></div>
+        </div>
+        <ul class="nav-links">
+            <div class="btn-group" role="group" aria-label="Basic example">
+                <li>
+                    <a href="/" class="btn btn-secondary btn-sm"><img src="/icons/tag-fill.svg" alt="" width="25" height="25" title="Tag">Store</a>
+                </li>
+
+                <li>
+                    <a href="/sale" class="btn btn-secondary btn-sm"><img src="/icons/cart-plus.svg" alt="" width="25" height="25" title="Bootstrap">Shop</a>
+                </li>
+                <li>
+                    <a href="/admin" class="btn btn-secondary btn-sm"><img src="/icons/person-badge-fill.svg" alt="" width="25" height="25" title="Bootstrap">Admin</a>
+                </li>
+                <li>
+                    <a href="/admin/customers" class="btn btn-secondary btn-sm"><img src="/icons/people-fill.svg" alt="" width="25" height="25" title="Tag">Customers</a>
+                </li>
+                <li>
+                    <a href="/sale/history" class="btn btn-secondary btn-sm"><img src="/icons/basket.svg" alt="" width="25" height="25" title="Tag">History</a>
+                </li>
+
+            </div>
+        </ul>
+        <div id="log">
+            <% if (!currentUser){ %>
+                <a href="/login" class="btn btn-warning">Login</a>
+
+                <% } else { %>
+
+                    <a href="#" class="name btn btn-info btn-sm"><img src="/icons/person-square.svg" alt="" width="25" height="25" title="Bootstrap">
+                        <%= currentUser.firstname.toUpperCase() %>
+                            <%= currentUser.lastname.toUpperCase() %>
+                    </a>
+                    <a href="/logout" class="btn btn-danger"> Logout </a>
+                    <% } %>
+        </div>
+    </nav>
+    <div class="space-fix"></div>
+    <% if (error && error.length > 0) {%>
+        <center>
+            <div class="alert alert-danger" style="width: fit-content; ">
+                <%= error%>
+                    <button type="button" class="close btn btn-danger btn-sm" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button></div>
+        </center>
+        <%} %>

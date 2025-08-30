@@ -1,0 +1,126 @@
+<%- include('partials/header'); -%>
+   <div class="stable_top">
+      <h2 class="head h1">All Product Update Logs</h2>
+      <center>
+<a href="http://localhost:1234/admin/session-logs" class="btn btn-primary">View Session Logs</a>
+   
+    <a href="/admin" class="btn btn-secondary">← Home</a>
+        </center>
+     <form method="GET" class="mb-4">
+        <div class="form-row">
+            <div class="col">
+                <input type="text" name="user" class="form-control" placeholder="User" value="<%= filters.user || '' %>">
+            </div>
+            <div class="col">
+                <input type="text" name="product" class="form-control" placeholder="Product Name" value="<%= filters.product || '' %>">
+            </div>
+            <div class="col">
+                <input type="date" name="startDate" class="form-control" value="<%= filters.startDate || '' %>">
+            </div>
+            <div class="col">
+                <input type="date" name="endDate" class="form-control" value="<%= filters.endDate || '' %>">
+            </div>
+            <div class="col-2"> 
+                <select name="limit" class="form-control" onchange="this.form.submit()">
+                    <option value="5" <%= filters.limit == 5 ? 'selected' : '' %>>5</option>
+                    <option value="10" <%= filters.limit == 10 ? 'selected' : '' %>>10</option>
+                    <option value="20" <%= filters.limit == 20 ? 'selected' : '' %>>20</option>
+                    <option value="50" <%= filters.limit == 50 ? 'selected' : '' %>>50</option>
+                </select>
+            </div>
+            <div class="col">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/admin/logs" class="btn btn-secondary ml-2">Clear</a>
+            </div>
+        </div>
+
+    </form>
+</div>
+<div class="container">
+   
+    <!-- Filters -->
+    <form method="GET" class="mb-4">
+        <div class="form-row">
+            <div class="col">
+                <input type="text" name="user" class="form-control" placeholder="User" value="<%= filters.user || '' %>">
+            </div>
+            <div class="col">
+                <input type="text" name="product" class="form-control" placeholder="Product Name" value="<%= filters.product || '' %>">
+            </div>
+            <div class="col">
+                <input type="date" name="startDate" class="form-control" value="<%= filters.startDate || '' %>">
+            </div>
+            <div class="col">
+                <input type="date" name="endDate" class="form-control" value="<%= filters.endDate || '' %>">
+            </div>
+            <div class="col-2"> 
+                <select name="limit" class="form-control" onchange="this.form.submit()">
+                    <option value="5" <%= filters.limit == 5 ? 'selected' : '' %>>5</option>
+                    <option value="10" <%= filters.limit == 10 ? 'selected' : '' %>>10</option>
+                    <option value="20" <%= filters.limit == 20 ? 'selected' : '' %>>20</option>
+                    <option value="50" <%= filters.limit == 50 ? 'selected' : '' %>>50</option>
+                </select>
+            </div>
+            <div class="col">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/admin/logs" class="btn btn-secondary ml-2">Clear</a>
+            </div>
+        </div>
+
+    </form>
+
+    <!-- Log Table -->
+    <table class="table table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>PRODUCT</th>
+                <th>UPDATED BY</th>
+                <th>UPDATED AT</th>
+                <th>CHANGES MADE</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (allLogs.length > 0) { %>
+                <% allLogs.forEach(log => { %>
+                    <tr>
+                        <td><%= log.productName.toUpperCase() %></td>
+                        <td><%= log.updatedBy.toUpperCase() %></td>
+                        <td><%= new Date(log.updatedAt).toLocaleString() %></td>
+                        
+                            <ul><td>
+                                <% log.changes.forEach(change => { %>
+                                    <li>
+                                        <strong><%= change.field %>:</strong> <%= change.oldValue %> → <span style="font-size: 15px; color: green font; "><%= change.newValue %></span>
+                                    </li>
+                                <% }) %>
+                            </td></ul>
+                        
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr><td colspan="4">No logs found with current filters.</td></tr>
+            <% } %>
+        </tbody>
+    </table>
+    <!-- Pagination -->
+
+
+
+    <a href="/admin/products" class="btn btn-secondary">Back to Products</a>
+    <nav aria-label="Log pagination">
+        <ul class="pagination justify-content-center">
+    
+            <% for (let i = 1; i <= totalPages; i++) { %>
+                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                    <a class="page-link"
+                       href="?<%= new URLSearchParams({ ...filters, page: i, limit: 10 }).toString() %>">
+                       <%= i %>
+                    </a>
+                </li>
+            <% } %>
+    
+        </ul>
+    </nav>
+</div>
+
+<%- include('partials/footer'); -%>

@@ -1,0 +1,60 @@
+<%- include('partials/header'); -%>
+
+ 
+    <div id="data" style=" height: 600px;">
+        <div class="container">
+
+            <h1 style="text-align: center; padding-top: 70px;">Edit
+                <%= customer.name%>
+            </h1>
+            <div style="width: 30%; margin: 25px auto;">
+                <form action="/admin/customers/<%= customer._id %>?_method=PUT" method="POST">
+                    <strong> Customer's Name:</strong>
+                    <div class="form-group">
+                        <input class="form-control" type="text" name="customer[name]" value="<%= customer.name %>" minlength="3" maxlength="10" required>
+                    </div>
+                    <strong> Telephone Number (with country code): </strong>
+                    <div class="form-group">
+                        <input class="form-control" type="number" name="customer[tel]" value="<%= customer.tel %>" minlength="10" maxlength="15" required>
+                    </div>
+                    <strong> Customer Address:</strong>
+                    <div class="form-group">
+                        <input class="form-control" type="text" name="customer[address]" value="<%= customer.address %>" required>
+                    </div>
+
+
+                    <button type="button" class="btn btn-lg btn-primary btn-block" data-toggle="modal" data-target="#exampleModal">
+          Save
+        </button>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">UPDATE
+                                        <%= customer.name.toUpperCase() %> DEBT
+                                    </h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to update the details?
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                                    <div>
+                                        <button class="btn btn-sm btn-primary">Update</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <a id="back" class="btn btn-sm btn-dark" href="/admin/customers">Go Back</a>
+            </div>
+
+        </div>
+    </div>
+    <%- include('partials/footer'); -%>

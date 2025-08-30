@@ -1,0 +1,99 @@
+<%- include('partials/header'); -%>
+    <div class="container">
+        <div class="jumbotron" id="data">
+            <center>
+                <h1 class="welcome">WELCOME BACK
+                    <%= currentUser.firstname.toUpperCase() %>
+                        <%= currentUser.lastname.toUpperCase() %>
+                </h1>
+                <!-- <div class="row"> -->
+                <center>
+                    <div class="row text-center" style="display:flex; flex-wrap: wrap;" id="main">
+
+                         <div class="col-md-4">
+                            <div class="card text-center" style="margin-bottom: 2em;">
+                               
+
+                                 <a href="/admin/users" class="text-decoration-none text-dark">
+            <img src="/images/img_avatar.png" class="img-fluid rounded hover-shadow" alt="Staff" width="200" height="200" title="Staff">
+            <div class="card-body">
+                <h5 class="card-title">Staff</h5>
+            </div>
+        </a>
+                            </div>
+                        </div>
+                        
+
+                        <div class="col-md-4">
+                            <div class="card text-center" style="margin-bottom: 2em;">
+                               
+
+                                 <a href="/admin/customers" class="text-decoration-none text-dark">
+            <img src="/images/users.jpg" class="img-fluid rounded hover-shadow" alt="Customers" width="200" height="200" title="Customers">
+            <div class="card-body">
+                <h5 class="card-title">Customers</h5>
+            </div>
+        </a>
+                            </div>
+                        </div>
+                    
+
+                          <div class="col-md-4">
+                            <div class="card text-center" style="margin-bottom: 2em;">
+                               
+
+                                 <a href="/admin/products" class="text-decoration-none text-dark">
+            <img src="/images/products_avatar.jpg" class="img-fluid rounded hover-shadow" alt="Store" width="200" height="200" title="Store">
+            <div class="card-body">
+                <h5 class="card-title">Store</h5>
+            </div>
+        </a>
+                            </div>
+                        </div>
+                       
+
+                         <div class="col-md-4">
+                            <div class="card text-center" style="margin-bottom: 2em;">
+                               
+
+                                 <a href="/sale" class="text-decoration-none text-dark">
+            <img src="/images/store_avatar.png" class="img-fluid rounded hover-shadow" alt="Logs" width="200" height="200" title="Logs">
+            <div class="card-body">
+                <h5 class="card-title">Shop</h5>
+            </div>
+        </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card text-center" style="margin-bottom: 2em;">
+                               
+
+                                 <a href="/sale/history" class="text-decoration-none text-dark">
+            <img src="/images/histogram.webp" class="img-fluid rounded hover-shadow" alt="Logs" width="200" height="200" title="Logs">
+            <div class="card-body">
+                <h5 class="card-title">History</h5>
+            </div>
+        </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4"> 
+    <div class="card text-center" style="margin-bottom: 2em;">
+        <a href="/admin/logs" class="text-decoration-none text-dark">
+            <img src="/images/log-icon.webp" class="img-fluid rounded hover-shadow" alt="Logs" width="200" height="200" title="Logs">
+            <div class="card-body">
+                <h5 class="card-title">Logs</h5>
+            </div>
+        </a>
+    </div>
+</div>
+
+                    </div>
+                </center>
+            </center>
+        </div>
+    </div>
+
+
+
+    <%- include('partials/footer'); -%>

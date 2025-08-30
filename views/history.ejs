@@ -1,0 +1,237 @@
+<%- include('partials/header'); -%>
+    <div class="stable_top" style="border: 2px solid rgb(34, 32, 32);">
+        <h2 class="head h1" style="border-bottom: 2px solid rgb(34, 32, 32);">SALES HISTORY AND RECEIPTS</h2>
+        <!-- <input class="form-control" id="myInput" type="text" placeholder="Search for products.."> -->
+        <div class="row" style="display:flex; width: 100%;" id="main">
+<div class="col-md-8" style="display: flex;">
+  <!-- CASHIER FILTER -->
+  <select id="cashierFilter" class="form-control me-2">
+  <option value="">Cashier</option>
+  <% staffList.forEach(function(cashier) { %>
+    <option value="<%= cashier %>" <%= selectedCashier === cashier ? 'selected' : '' %>>
+      <%= cashier %>
+    </option>
+  <% }); %>
+</select>
+
+
+  <!-- CATEGORY FILTER -->
+  <select id="categoryFilter" class="form-control me-2">
+    <option value="">Category</option>
+    <% categoryList.forEach(cat => { %>
+      <option value="<%= cat._id %>" <%= selectedCategory === cat.name ? 'selected' : '' %>>
+        <%= cat.name %>
+      </option>
+    <% }); %>
+  </select>
+
+  <!-- PAYMENT FILTER -->
+  <select id="paymentFilter" class="form-control me-2">
+    <option value="">Payment Option</option>
+    <% paymentOptions.forEach(opt => { %>
+      <option value="<%= opt %>" <%= selectedPaymentOption === opt ? 'selected' : '' %>>
+        <%= opt.charAt(0).toUpperCase() + opt.slice(1) %>
+      </option>
+    <% }); %>
+  </select>
+
+  <!-- DATE FILTERS -->
+  <input type="date" id="startDate" class="form-control me-2" value="<%= selectedStartDate %>">
+  <input type="date" id="endDate" class="form-control me-2" value="<%= selectedEndDate %>">
+
+  <!-- ACTION BUTTONS -->
+  <button id="applyFilters" class="btn btn-primary btn-sm">Apply</button>
+  <button id="clearFilters" class="btn btn-warning btn-sm">Clear</button>
+</div>
+
+            <div class="col-md-4">
+                <form action="/sale/history/receipt" method="GET" style="display: flex;">
+                    <input class="form-control" name="receiptkey" id="invoiceInput" type="number" placeholder="Enter Invoice Number" style="margin-right: 5px;">
+                    <input type="submit" class="btn btn-sm btn-info">
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="backtotop"></div>
+    <div></div>
+    <header class="jumbotron" id="backtotop">
+        <div class="container">
+            <br>
+
+
+            <table id="mTable" class="table table-bordered ">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>SALE TIME</th>
+                        <th>CATEGORY</th>
+                        
+                        <th>ITEM</th>
+                        <th>QUANTITY</th>
+                        <th>PRICE</th>
+                        <th>COST</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="tablebody">
+                    <% let grandTotalOfAllTotals = 0; %>
+                   <% histories.sort((a, b) => new Date(b.Time) - new Date(a.Time)); %>
+
+<% histories.forEach(function(receipt) { %>
+    <% receipt.history.forEach(function(product) { %>
+        
+           <tr id="histsum" data-sortable-date="<%= receipt.Time.toISOString() %>" data-category="<%= product.category?.name || product.category || '' %>">
+
+ <!-- Sale time is shown below -->
+ <td></td>
+ <td><%=product.category?.name || "" %></td>
+            <td><%= product.name %></td>
+            <td><%= product.quantity %></td>
+            <td><%= product.price %></td>
+            <td class="count-me"><%= product.total %></td>
+        </tr>
+    <% }); %>
+    
+    <tr style="border-bottom: 3px solid black;">
+        <td style="background-color: #fdfefe; font-weight: bold;">
+            <%= receipt.Time.toLocaleDateString() %> <%= receipt.Time.toLocaleTimeString() %>
+        </td>
+        <td colspan="2" style="background-color: #fdfefe; color: rgb(6, 117, 117); font-weight: bold;">
+    Cashier: <%= receipt.cashier %>
+</td>
+
+        <td colspan="2" style="background-color: #fdfefe; color: rgb(6, 117, 117); font-weight: bold;">
+            Payment Option: 
+            <%= receipt.paymentOption ? receipt.paymentOption.toUpperCase() : "N/A" %>
+        </td>
+        <td style="color: green; font-weight: bold; background-color: #fdfefe;">
+            Total:
+            <div><%= receipt.history.reduce((acc, el) => acc + el.total, 0) %></div>
+        </td>
+    </tr>
+    <% grandTotalOfAllTotals += receipt.history.reduce((acc, el) => acc + el.total, 0); %>
+<% }); %>
+                             <tr>
+                                                    
+                                                   
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <th><h4>Grand Total</h4></th>
+                                                    <!-- <th style="color: rgb(47, 0, 255);">
+                                                        <div><h4>
+                                                            <%= grandTotalOfAllTotals %>
+                                                        </h4></div>
+                                                    </th> -->
+                                                <th style="color: rgb(47, 0, 255);">
+  <div><h4 id="grand-total"><%= grandTotalOfAllTotals %></h4></div>
+</th>
+                                                </tr>
+                </tbody>
+            </table>
+            <!-- Add Remove All History Button -->
+
+        </div>
+    </header>
+
+    <button onclick="topFunction()" id="topBtn" title="Go to top">Top</button>
+
+    <script>
+       
+/////////////////////////////////////////
+document.getElementById('applyFilters').addEventListener('click', function () {
+    const cashier = document.getElementById('cashierFilter').value;
+    const category = document.getElementById('categoryFilter').value;
+    const paymentOption = document.getElementById('paymentFilter').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    const params = new URLSearchParams();
+    if (cashier) params.append("cashier", cashier);
+    if (category) params.append("category", category);
+    if (paymentOption) params.append("paymentOption", paymentOption);
+    if (startDate) params.append("startDate", startDate);
+    if (endDate) params.append("endDate", endDate);
+
+    window.location.href = "/sale/history?" + params.toString();
+  });
+
+  document.getElementById('clearFilters').addEventListener('click', function () {
+    window.location.href = "/sale/history";
+  });
+
+       //////////////////////////////////////////
+// document.addEventListener('DOMContentLoaded', function () {
+//     const cashierFilter = document.getElementById('cashierFilter');
+//    //const categoryFilter = document.getElementById('categoryFilter');
+//    document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+
+//     const dateRangePicker = flatpickr("#date-range", {
+//         mode: "range",
+//         dateFormat: "Y-m-d",
+//         onChange: applyFilters
+//     });
+
+//     // document.getElementById('clear-button').addEventListener('click', function () {
+//     //     cashierFilter.value = '';
+//     //     categoryFilter.value = '';
+//     //     dateRangePicker.clear();
+//     //     applyFilters();
+//     // });
+// document.getElementById('clear-button').addEventListener('click', function () {
+//   cashierFilter.value = '';
+//   categoryFilter.value = '';
+//   document.getElementById('paymentFilter').value = '';
+//   dateRangePicker.clear();
+
+// });
+
+//     cashierFilter.addEventListener('change', applyFilters);
+
+
+// // Attach event
+// document.getElementById('paymentFilter').addEventListener('change', applyFilters);
+
+
+
+//EXCEL CSV
+document.getElementById('exportCsvBtn').addEventListener('click', function () {
+    let rows = document.querySelectorAll('#mTable tr');
+    let csv = [];
+
+    rows.forEach(row => {
+        // Only export rows that are visible
+        if (row.style.display !== 'none') {
+            let cols = row.querySelectorAll('th, td');
+            let rowData = Array.from(cols).map(col => `"${col.innerText.replace(/"/g, '""')}"`);
+            csv.push(rowData.join(','));
+        }
+    });
+
+    let csvString = csv.join('\n');
+    let blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    let url = URL.createObjectURL(blob);
+
+    let link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'filtered_sales_history.csv');
+    link.style.display = 'none';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+document.getElementById("categoryFilter").addEventListener("change", function () {
+    const selectedCategory = this.value.toLowerCase();
+    const rows = document.querySelectorAll("#salesTable tbody tr");
+
+    rows.forEach(row => {
+      const catCell = row.querySelector("td:nth-child(4)"); // Adjust index if needed
+      const category = catCell?.textContent.toLowerCase() || "";
+
+      row.style.display = (!selectedCategory || category.includes(selectedCategory)) ? "" : "none";
+    });
+  });
+    </script>
+
+    <%- include('partials/footer'); -%>
